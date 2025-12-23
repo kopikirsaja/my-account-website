@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LKP FRIENDLY KOMPUTER – Web Keuangan</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:20px}
+    h1 {text-align:center}
+    .container {max-width:1000px; margin:auto}
+    .menu {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; margin-bottom:20px}
+    button {padding:15px; border:none; border-radius:8px; font-size:15px; cursor:pointer; background:#2563eb; color:white}
+    button:hover {background:#1e40af}
+    .card {background:white; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,.1); margin-bottom:20px}
+    label {display:block; margin-top:10px}
+    input, textarea, select {width:100%; padding:8px; margin-top:5px}
+    table {width:100%; border-collapse:collapse; margin-top:15px}
+    th, td {border:1px solid #ddd; padding:8px; text-align:left}
+    th {background:#e5e7eb}
+    .hidden {display:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📘 LKP FRIENDLY KOMPUTER<br/>Web Keuangan</h1>
+
+    <div class="menu">
+      <button onclick="show('siswa')">➕ Tambah Data Siswa</button>
+      <button onclick="show('bayar')">💳 Transaksi Bayar</button>
+      <button onclick="show('wa')">📲 Kirim Pesan WA</button>
+      <button onclick="show('tabungan')">🏦 Setor & Tarik Tabungan</button>
+      <button onclick="show('laporan')">📊 Laporan Transaksi Tabungan</button>
+      <button onclick="show('catatan')">📝 Catatan</button>
+    </div>
+
+    <!-- Tambah Siswa -->
+    <div id="siswa" class="card hidden">
+      <h3>Tambah Data Siswa</h3>
+      <label>Nama Siswa</label><input id="namaSiswa" />
+      <label>Kelas</label><input id="kelasSiswa" />
+      <label>No. WhatsApp</label><input id="waSiswa" />
+      <button onclick="tambahSiswa()">Simpan</button>
+      <table id="tabelSiswa"></table>
+    </div>
+
+    <!-- Transaksi Bayar -->
+    <div id="bayar" class="card hidden">
+      <h3>Transaksi Pembayaran</h3>
+      <label>Nama Siswa</label><input id="bayarNama" />
+      <label>Jenis Pembayaran</label><input id="bayarJenis" />
+      <label>Jumlah</label><input type="number" id="bayarJumlah" />
+      <button onclick="simpanBayar()">Simpan Transaksi</button>
+    </div>
+
+    <!-- WhatsApp -->
+    <div id="wa" class="card hidden">
+      <h3>Kirim Pesan WhatsApp</h3>
+      <label>Nomor WA (628xxx)</label><input id="waNomor" />
+      <label>Pesan</label><textarea id="waPesan"></textarea>
+      <button onclick="kirimWA()">Kirim</button>
+    </div>
+
+    <!-- Tabungan -->
+    <div id="tabungan" class="card hidden">
+      <h3>Setor & Tarik Tabungan</h3>
+      <label>Nama Siswa</label><input id="tabNama" />
+      <label>Jenis</label>
+      <select id="tabJenis"><option>Setor</option><option>Tarik</option></select>
+      <label>Jumlah</label><input type="number" id="tabJumlah" />
+      <button onclick="simpanTabungan()">Simpan</button>
+    </div>
+
+    <!-- Laporan -->
+    <div id="laporan" class="card hidden">
+      <h3>Laporan Transaksi Tabungan</h3>
+      <table id="tabelTabungan"></table>
+    </div>
+
+    <!-- Catatan -->
+    <div id="catatan" class="card hidden">
+      <h3>Catatan</h3>
+      <textarea id="isiCatatan" rows="6"></textarea>
+      <button onclick="simpanCatatan()">Simpan Catatan</button>
+    </div>
+  </div>
+
+<script>
+  let siswa = JSON.parse(localStorage.getItem('siswa')||'[]');
+  let tabungan = JSON.parse(localStorage.getItem('tabungan')||'[]');
+
+  function show(id){
+    document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    render();
+  }
+
+  function tambahSiswa(){
+    siswa.push({
+      nama:namaSiswa.value,
+      kelas:kelasSiswa.value,
+      wa:waSiswa.value
+    });
+    localStorage.setItem('siswa',JSON.stringify(siswa));
+    render();
+  }
+
+  function simpanBayar(){ alert('Transaksi pembayaran tersimpan (demo)'); }
+
+  function kirimWA(){
+    let url=`https://wa.me/${waNomor.value}?text=${encodeURIComponent(waPesan.value)}`;
+    window.open(url,'_blank');
+  }
+
+  function simpanTabungan(){
+    tabungan.push({
+      nama:tabNama.value,
+      jenis:tabJenis.value,
+      jumlah:tabJumlah.value,
+      tanggal:new Date().toLocaleString()
+    });
+    localStorage.setItem('tabungan',JSON.stringify(tabungan));
+    render();
+  }
+
+  function simpanCatatan(){
+    localStorage.setItem('catatan', isiCatatan.value);
+    alert('Catatan disimpan');
+  }
+
+  function render(){
+    tabelSiswa.innerHTML='<tr><th>Nama</th><th>Kelas</th><th>WA</th></tr>'+
+      siswa.map(s=>`<tr><td>${s.nama}</td><td>${s.kelas}</td><td>${s.wa}</td></tr>`).join('');
+
+    tabelTabungan.innerHTML='<tr><th>Nama</th><th>Jenis</th><th>Jumlah</th><th>Tanggal</th></tr>'+
+      tabungan.map(t=>`<tr><td>${t.nama}</td><td>${t.jenis}</td><td>${t.jumlah}</td><td>${t.tanggal}</td></tr>`).join('');
+
+    isiCatatan.value = localStorage.getItem('catatan')||'';
+  }
+
+  render();
+</script>
+</body>
+</html>
